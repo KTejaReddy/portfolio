@@ -1,14 +1,20 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { ShadowAtmosphere } from './ShadowAtmosphere';
-import { ShadowParticleUniverse } from './ShadowParticleUniverse';
 import { ShadowSpirit2D } from './ShadowSpirit2D';
 import { type ShadowSectionIndex, useShadowStore } from './useShadowStore';
 
+const ShadowParticleUniverse = dynamic(
+  () => import('./ShadowParticleUniverse').then((m) => m.ShadowParticleUniverse),
+  { ssr: false }
+);
+
 /**
  * Universal Shadow Spirit & full-body red particle stage shared across all portfolio pages.
+ * Dynamically loads WebGL particles after initial paint for fast FCP/LCP.
  */
 export function GlobalShadowStage() {
   const pathname = usePathname() || '/';

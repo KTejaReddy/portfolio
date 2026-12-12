@@ -90,6 +90,7 @@ export function ShadowSpirit2D({
               height={756}
               decoding="async"
               loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchPriority={idx === 0 ? 'high' : 'low'}
               className="absolute inset-0 h-full w-full object-contain select-none transition-opacity duration-[950ms] ease-out"
               style={{
                 opacity: isActive ? 1 : 0,

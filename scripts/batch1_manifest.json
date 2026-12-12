@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "techxplain",
+    "title": "TechXplain \u2014 Visual Technical Glossary Home",
+    "path": "/projects/techxplain/homepage.webp",
+    "width": 1600,
+    "height": 1000,
+    "status": "captured"
+  },
+  {
+    "slug": "techxplain",
+    "title": "TechXplain \u2014 Concept Explanation & Diagram",
+    "path": "/projects/techxplain/concept-view.webp",
+    "width": 1600,
+    "height": 1000,
+    "status": "captured"
+  },
+  {
+    "slug": "toolz-studio",
+    "title": "Toolz Studio \u2014 Curated AI Tools Directory",
+    "path": "/projects/toolz-studio/directory-home.webp",
+    "width": 1600,
+    "height": 1000,
+    "status": "captured"
+  },
+  {
+    "slug": "virtual-fighter-cockpit",
+    "title": "Virtual Fighter Cockpit \u2014 Main 3D Cockpit & HUD",
+    "path": "/projects/virtual-fighter-cockpit/cockpit-hud.webp",
+    "width": 1600,
+    "height": 1000,
+    "status": "captured"
+  },
+  {
+    "slug": "parcel-planet",
+    "title": "Parcel Planet \u2014 Low-Poly Earth & Logistics Interface",
+    "path": "/projects/parcel-planet/earth-overview.webp",
+    "width": 1600,
+    "height": 1000,
+    "status": "captured"
+  },
+  {
+    "slug": "jungle-runner",
+    "title": "Jungle Runner \u2014 Main Game Screen",
+    "path": "/projects/jungle-runner/game-screen.webp",
+    "width": 1600,
+    "height": 1000,
+    "status": "captured"
+  }
+]

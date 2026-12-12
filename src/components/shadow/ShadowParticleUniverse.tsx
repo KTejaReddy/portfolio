@@ -550,7 +550,12 @@ export function ShadowParticleUniverse({ intensity = 1 }: { intensity?: number }
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+
+    const init = () => {
+      if (cancelled) return;
       setIsMobile(window.innerWidth < 768);
       try {
         const probe = document.createElement('canvas');
@@ -559,8 +564,21 @@ export function ShadowParticleUniverse({ intensity = 1 }: { intensity?: number }
       } catch {
         setGpuReady(false);
       }
-    });
-    return () => cancelAnimationFrame(id);
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(init, { timeout: 350 });
+    } else {
+      timerId = setTimeout(init, 180);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
   }, []);
 
   if (prefersReduced || gpuReady === false) {
@@ -575,7 +593,7 @@ export function ShadowParticleUniverse({ intensity = 1 }: { intensity?: number }
     <WebGLErrorBoundary fallback={<ShadowParticleCanvas />}>
       <div className="pointer-events-none fixed inset-0 z-[12]" aria-hidden="true">
         <Canvas
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           camera={{ position: [0, 0, 4.2], fov: 50, near: 0.1, far: 30 }}
           gl={{
             alpha: true,

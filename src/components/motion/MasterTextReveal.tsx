@@ -38,8 +38,9 @@ interface MasterTextRevealProps {
 
 /**
  * Canonical master typography animation engine shared across the entire portfolio.
- * Uses the same slow geometric-glyph reconstruction & subtle wave-bend grammar as the hero headline.
- * Keeps full accessible text in DOM (`sr-only` + `aria-label`) and reverses cleanly on scroll.
+ * Reserves exact final word width via an invisible layout spacer so geometric-glyph
+ * reconstruction never causes line-rewrapping or Cumulative Layout Shift (CLS = 0).
+ * Stops its animation loop once settled (unless interactive hover is active).
  */
 export function MasterTextReveal({
   text,
@@ -69,11 +70,14 @@ export function MasterTextReveal({
     let raf = 0;
     let startTime = 0;
     let isVisible = immediate;
+    let settled = false;
     let pointerX = -9999;
     let pointerY = -9999;
 
-    const applyProgress = (elapsedMs: number, t: number) => {
+    const applyProgress = (elapsedMs: number, t: number): boolean => {
       const progress = Math.max(0, Math.min(1, (elapsedMs - delayMs) / cfg.durationMs));
+      let anyActiveHover = false;
+
       for (let i = 0; i < total; i++) {
         const span = tokens[i];
         if (!span) continue;
@@ -81,7 +85,6 @@ export function MasterTextReveal({
         const tokenStart = (i / Math.max(1, total)) * (1 - cfg.scrambleWindow);
         const local = Math.max(0, Math.min(1, (progress - tokenStart) / cfg.scrambleWindow));
 
-        // Subtle interactive cursor bend for headings/project names when settled
         let cursorHeat = 0;
         if (cfg.interactive && local >= 0.98 && pointerX > -9000) {
           const rect = span.getBoundingClientRect();
@@ -90,6 +93,7 @@ export function MasterTextReveal({
           const dist = Math.hypot(pointerX - sx, pointerY - sy);
           if (dist < 130) {
             cursorHeat = (1 - dist / 130) * 0.75 * cfg.intensity;
+            anyActiveHover = true;
           }
         }
 
@@ -98,7 +102,6 @@ export function MasterTextReveal({
           span.style.transform = `translate3d(0, ${(6 * cfg.intensity).toFixed(1)}px, 0) skewX(${(4 * cfg.intensity).toFixed(1)}deg)`;
           if (span.textContent !== orig) span.textContent = orig;
         } else if (local < 0.96) {
-          // Smooth easing reconstruction from geometric glyphs into final characters
           const eased = 1 - Math.pow(1 - local, 3);
           const scrambleAmt = (1 - eased) * 0.9;
           const bendY = (1 - eased) * 6 * cfg.intensity;
@@ -122,10 +125,31 @@ export function MasterTextReveal({
           if (span.textContent !== orig) span.textContent = orig;
         }
       }
+
+      return progress >= 1 && !anyActiveHover;
+    };
+
+    const scheduleLoop = () => {
+      if (raf !== 0) return;
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    const loop = (now: number) => {
+      raf = 0;
+      if (!document.hidden && isVisible) {
+        settled = applyProgress(now - startTime, now * 0.001);
+        if (!settled) {
+          scheduleLoop();
+        }
+      } else if (isVisible && !settled) {
+        scheduleLoop();
+      }
     };
 
     const startReveal = () => {
       startTime = performance.now();
+      settled = false;
+      scheduleLoop();
     };
 
     const observer = new IntersectionObserver(
@@ -154,24 +178,18 @@ export function MasterTextReveal({
       if (!cfg.interactive) return;
       pointerX = e.clientX;
       pointerY = e.clientY;
+      if (isVisible && settled) {
+        settled = false;
+        scheduleLoop();
+      }
     };
 
     if (cfg.interactive) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
     }
 
-    const loop = (now: number) => {
-      if (!document.hidden) {
-        if (isVisible) {
-          applyProgress(now - startTime, now * 0.001);
-        }
-      }
-      raf = window.requestAnimationFrame(loop);
-    };
-    raf = window.requestAnimationFrame(loop);
-
     return () => {
-      window.cancelAnimationFrame(raf);
+      if (raf !== 0) window.cancelAnimationFrame(raf);
       observer.disconnect();
       if (cfg.interactive) {
         window.removeEventListener('pointermove', onPointerMove);
@@ -208,15 +226,20 @@ export function MasterTextReveal({
         const isHighlight = highlightWords.includes(word) || highlightWords.includes(clean);
         return (
           <React.Fragment key={`${word}-${idx}`}>
-            <span
-              ref={(el) => {
-                tokenRefs.current[idx] = el;
-              }}
-              data-word={word}
-              aria-hidden="true"
-              className={`inline-block will-change-transform ${isHighlight ? highlightClassName : ''}`}
-            >
-              {word}
+            <span className="relative inline-block align-baseline">
+              <span aria-hidden="true" className="invisible select-none">
+                {word}
+              </span>
+              <span
+                ref={(el) => {
+                  tokenRefs.current[idx] = el;
+                }}
+                data-word={word}
+                aria-hidden="true"
+                className={`absolute inset-0 inline-block whitespace-nowrap will-change-transform ${isHighlight ? highlightClassName : ''}`}
+              >
+                {word}
+              </span>
             </span>
             {idx < words.length - 1 ? ' ' : ''}
           </React.Fragment>

@@ -363,8 +363,8 @@ function ParticleFieldPoints({
   }, []);
 
   const geometry = useMemo(() => {
-    const cloudCount = isMobile ? 1400 : 4200;
-    const bodyCount = isMobile ? 1500 : 4600;
+    const cloudCount = isMobile ? 800 : 2800;
+    const bodyCount = isMobile ? 950 : 3600;
     const total = cloudCount + bodyCount;
 
     const positions = new Float32Array(total * 3);
@@ -421,15 +421,15 @@ function ParticleFieldPoints({
         else zones[i] = 5;                 // Smoky edges & outer extensions
 
         // Natural mixture of dark crimson, rich crimson, and occasional brighter red
-        if (s4 < 0.22) {
+        if (s4 < 0.24) {
           kinds[i] = 5; // brighter red ember cluster highlight
-          sizes[i] = 1.5 + s3 * 2.1;
-        } else if (s4 < 0.56) {
+          sizes[i] = 1.65 + s3 * 2.2;
+        } else if (s4 < 0.58) {
           kinds[i] = 3; // rich crimson
-          sizes[i] = 1.3 + s3 * 1.9;
+          sizes[i] = 1.4 + s3 * 2.0;
         } else {
           kinds[i] = 2; // deep dark crimson
-          sizes[i] = 1.1 + s3 * 1.7;
+          sizes[i] = 1.2 + s3 * 1.8;
         }
       }
     }

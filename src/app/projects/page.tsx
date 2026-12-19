@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { track } from '@vercel/analytics';
 import { ArrowRight, ArrowUpRight, ExternalLink, Lock, Search, X } from 'lucide-react';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -275,7 +276,10 @@ export default function ProjectsPage() {
                                 <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px]">
                                   <Link
                                     href={`/projects/${proj.slug}`}
-                                    onClick={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      track('project_detail_click', { slug: proj.slug, source: 'work_list' });
+                                    }}
                                     className="inline-flex items-center gap-1 font-medium text-white transition hover:text-[#FF1E2D]"
                                   >
                                     Details <ArrowRight className="h-3 w-3" />
@@ -285,7 +289,10 @@ export default function ProjectsPage() {
                                       href={proj.demoUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        track('live_demo_click', { slug: proj.slug, source: 'work_list' });
+                                      }}
                                       className="inline-flex items-center gap-1 font-medium text-[#FF1E2D] transition hover:underline"
                                     >
                                       Live Demo <ArrowUpRight className="h-3 w-3" />
@@ -392,6 +399,7 @@ export default function ProjectsPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-3.5">
                   <Link
                     href={`/projects/${selectedProject.slug}`}
+                    onClick={() => track('project_detail_click', { slug: selectedProject.slug, source: 'work_preview' })}
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#FF1E2D]"
                   >
                     Full Case Study <ArrowRight className="h-3.5 w-3.5" />
@@ -401,6 +409,7 @@ export default function ProjectsPage() {
                       href={selectedProject.demoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => track('live_demo_click', { slug: selectedProject.slug, source: 'work_preview' })}
                       className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white transition hover:border-white/40"
                     >
                       Live Demo <ArrowUpRight className="h-3.5 w-3.5" />

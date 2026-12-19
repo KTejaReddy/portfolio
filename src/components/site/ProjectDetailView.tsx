@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { track } from '@vercel/analytics';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -123,6 +124,7 @@ export function ProjectDetailView({
               href={project.demoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => track('live_demo_click', { slug: project.slug, source: 'project_detail' })}
               className="inline-flex items-center gap-2 rounded-full bg-[#E11D48] px-5 py-2.5 text-xs font-bold tracking-[0.12em] text-white uppercase shadow-lg shadow-[#E11D48]/20 transition hover:bg-[#FF1E2D]"
             >
               Open Live Demo

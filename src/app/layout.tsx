@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { GlobalShadowStage } from "@/components/shadow/GlobalShadowStage";
 import "./globals.css";
@@ -69,6 +71,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen bg-[#070709] text-[#f5f5f7] antialiased selection:bg-[#E11D48]/35 selection:text-[#f5f5f7]">
         <GlobalShadowStage />
         {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

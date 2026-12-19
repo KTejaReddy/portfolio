@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { track } from '@vercel/analytics';
 import {
   ArrowDown,
   ArrowRight,
@@ -30,7 +31,8 @@ import { ScrollZoomSection } from './ScrollZoomSection';
 import { HolographicPanel } from './HolographicPanel';
 import { type ShadowSectionIndex, useShadowStore } from './useShadowStore';
 
-// Maps the 5 focused homepage chapters to distinct 2D Shadow Spirit poses
+// Maps all 7 numbered homepage stages to their section IDs and 2D Shadow Spirit poses.
+// Existing 5 stages (01–05) are preserved verbatim; 06 = Types of Work, 07 = Skill Set.
 const HOMEPAGE_CHAPTERS: {
   poseIndex: ShadowSectionIndex;
   code: string;
@@ -42,13 +44,15 @@ const HOMEPAGE_CHAPTERS: {
   { poseIndex: 2, code: '03', id: 'section-craft', label: 'Craft' },
   { poseIndex: 3, code: '04', id: 'section-work-portal', label: 'Work' },
   { poseIndex: 6, code: '05', id: 'section-contact', label: 'Contact' },
+  { poseIndex: 4, code: '06', id: 'section-work-types', label: 'Types of Work' },
+  { poseIndex: 5, code: '07', id: 'section-skill-set', label: 'Skill Set' },
 ];
 
 export function PortfolioScrollController() {
-  const activeSection = useShadowStore((s) => s.activeSection);
   const setActiveSection = useShadowStore((s) => s.setActiveSection);
   const setScrollProgress = useShadowStore((s) => s.setScrollProgress);
 
+  const [activeChapterId, setActiveChapterId] = useState<string>('section-intro');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
 
@@ -63,7 +67,8 @@ export function PortfolioScrollController() {
       const mid = window.innerHeight * 0.45;
       let bestChapter = 0;
       let bestDist = Infinity;
-      sectionRefs.current.forEach((el, i) => {
+      HOMEPAGE_CHAPTERS.forEach((chap, i) => {
+        const el = document.getElementById(chap.id);
         if (!el) return;
         const rect = el.getBoundingClientRect();
         const dist =
@@ -75,8 +80,9 @@ export function PortfolioScrollController() {
           bestChapter = i;
         }
       });
-      const mappedPose = HOMEPAGE_CHAPTERS[bestChapter]?.poseIndex ?? 0;
-      setActiveSection(mappedPose);
+      const current = HOMEPAGE_CHAPTERS[bestChapter] ?? HOMEPAGE_CHAPTERS[0];
+      setActiveChapterId(current.id);
+      setActiveSection(current.poseIndex);
     };
 
     onScroll();
@@ -84,10 +90,29 @@ export function PortfolioScrollController() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [setActiveSection, setScrollProgress]);
 
+  const handleStageClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    chap: (typeof HOMEPAGE_CHAPTERS)[number]
+  ) => {
+    e.preventDefault();
+    const target = document.getElementById(chap.id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setActiveChapterId(chap.id);
+    setActiveSection(chap.poseIndex);
+    if (chap.code === '06') {
+      track('types_of_work_nav_click', { stage: '06' });
+    } else if (chap.code === '07') {
+      track('skill_set_nav_click', { stage: '07' });
+    }
+  };
+
   const handleCopyEmail = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(TEJA_PROFILE.email);
       setCopiedEmail(true);
+      track('contact_email_copy');
       setTimeout(() => setCopiedEmail(false), 2000);
     }
   };
@@ -97,19 +122,24 @@ export function PortfolioScrollController() {
       <TerminalBootIntro />
       <SiteHeader />
 
-      {/* Left-edge vertical chapter rail */}
+      {/* Left-edge vertical 7-stage chapter rail (desktop) */}
       <nav
         aria-label="Homepage chapters"
-        className="fixed top-1/2 left-4 z-30 hidden -translate-y-1/2 flex-col gap-3 2xl:flex"
+        data-testid="chapter-nav-desktop"
+        className="fixed top-1/2 left-4 z-30 hidden -translate-y-1/2 flex-col gap-3 lg:flex"
       >
         {HOMEPAGE_CHAPTERS.map((chap) => {
-          const isActive = activeSection === chap.poseIndex;
+          const isActive = activeChapterId === chap.id;
           return (
             <a
               key={chap.id}
               href={`#${chap.id}`}
+              onClick={(e) => handleStageClick(e, chap)}
+              aria-current={isActive ? 'true' : undefined}
+              title={`${chap.code} — ${chap.label}`}
+              aria-label={`Stage ${chap.code}: ${chap.label}`}
               className={`group flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase transition duration-500 ${
-                isActive ? 'text-white' : 'text-zinc-600 hover:text-zinc-300'
+                isActive ? 'text-white' : 'text-zinc-500 hover:text-zinc-200'
               }`}
             >
               <span
@@ -118,6 +148,37 @@ export function PortfolioScrollController() {
                 }`}
               />
               <span>{chap.code}</span>
+            </a>
+          );
+        })}
+      </nav>
+
+      {/* Compact mobile/tablet 7-stage navigator */}
+      <nav
+        aria-label="Mobile stage navigation"
+        data-testid="chapter-nav-mobile"
+        className="fixed right-3 bottom-3 left-3 z-30 mx-auto flex max-w-sm items-center justify-between rounded-full border border-white/12 bg-[#0b0b0e]/85 px-3 py-2 backdrop-blur-md lg:hidden"
+      >
+        {HOMEPAGE_CHAPTERS.map((chap) => {
+          const isActive = activeChapterId === chap.id;
+          return (
+            <a
+              key={`mob-${chap.id}`}
+              href={`#${chap.id}`}
+              onClick={(e) => handleStageClick(e, chap)}
+              aria-current={isActive ? 'true' : undefined}
+              aria-label={`Stage ${chap.code}: ${chap.label}`}
+              className={`relative flex flex-col items-center px-1.5 py-0.5 font-mono text-[10px] tracking-[0.14em] transition ${
+                isActive ? 'text-white font-semibold' : 'text-zinc-500 hover:text-zinc-200'
+              }`}
+            >
+              <span>{chap.code}</span>
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 h-0.5 rounded-full transition-all duration-300 ${
+                  isActive ? 'w-3.5 bg-[#FF1E2D]' : 'w-0 bg-transparent'
+                }`}
+              />
             </a>
           );
         })}
@@ -516,6 +577,7 @@ export function PortfolioScrollController() {
               >
                 <a
                   href={`mailto:${TEJA_PROFILE.email}`}
+                  onClick={() => track('contact_email_click', { location: 'contact_section' })}
                   className="inline-flex items-center gap-2 font-mono text-xs font-medium text-white transition hover:text-[#FF1E2D]"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#E11D48]" />
@@ -562,6 +624,7 @@ export function PortfolioScrollController() {
                   <StaggerItem direction="right">
                     <a
                       href={`mailto:${TEJA_PROFILE.email}`}
+                      onClick={() => track('contact_email_click', { location: 'contact_panel' })}
                       className="flex items-center justify-between py-3 text-xs font-semibold text-white transition hover:text-[#FF1E2D]"
                     >
                       <span>{TEJA_PROFILE.email}</span>

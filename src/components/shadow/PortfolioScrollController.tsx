@@ -31,8 +31,7 @@ import { ScrollZoomSection } from './ScrollZoomSection';
 import { HolographicPanel } from './HolographicPanel';
 import { type ShadowSectionIndex, useShadowStore } from './useShadowStore';
 
-// Maps all 7 numbered homepage stages to their section IDs and 2D Shadow Spirit poses.
-// Existing 5 stages (01–05) are preserved verbatim; 06 = Types of Work, 07 = Skill Set.
+// Maps all 7 homepage sections in exact top-to-bottom DOM order to their IDs and Shadow Spirit poses.
 const HOMEPAGE_CHAPTERS: {
   poseIndex: ShadowSectionIndex;
   code: string;
@@ -42,10 +41,10 @@ const HOMEPAGE_CHAPTERS: {
   { poseIndex: 0, code: '01', id: 'section-intro', label: 'Intro' },
   { poseIndex: 1, code: '02', id: 'section-about', label: 'Philosophy' },
   { poseIndex: 2, code: '03', id: 'section-craft', label: 'Craft' },
-  { poseIndex: 3, code: '04', id: 'section-work-portal', label: 'Work' },
-  { poseIndex: 6, code: '05', id: 'section-contact', label: 'Contact' },
-  { poseIndex: 4, code: '06', id: 'section-work-types', label: 'Types of Work' },
-  { poseIndex: 5, code: '07', id: 'section-skill-set', label: 'Skill Set' },
+  { poseIndex: 4, code: '04', id: 'section-work-types', label: 'Types of Work' },
+  { poseIndex: 3, code: '05', id: 'section-work-portal', label: 'Explore My Work' },
+  { poseIndex: 5, code: '06', id: 'section-skill-set', label: 'Skill Set' },
+  { poseIndex: 6, code: '07', id: 'section-contact', label: 'Contact' },
 ];
 
 export function PortfolioScrollController() {
@@ -101,10 +100,10 @@ export function PortfolioScrollController() {
     }
     setActiveChapterId(chap.id);
     setActiveSection(chap.poseIndex);
-    if (chap.code === '06') {
-      track('types_of_work_nav_click', { stage: '06' });
-    } else if (chap.code === '07') {
-      track('skill_set_nav_click', { stage: '07' });
+    if (chap.id === 'section-work-types') {
+      track('types_of_work_nav_click', { stage: chap.code });
+    } else if (chap.id === 'section-skill-set') {
+      track('skill_set_nav_click', { stage: chap.code });
     }
   };
 
